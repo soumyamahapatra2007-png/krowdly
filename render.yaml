@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: krowdly-api
+    runtime: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: krowdly-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: BACKEND_CORS_ORIGINS
+        sync: false
+      - key: ALLOWED_HOSTS
+        sync: false
+      - key: RATE_LIMIT_ENABLED
+        value: "true"
+      - key: SMS_PROVIDER
+        value: demo
+      - key: PASSWORD_RESET_DEV_MODE
+        value: "false"
+
+databases:
+  - name: krowdly-db
+    databaseName: krowdly
+    user: krowdly

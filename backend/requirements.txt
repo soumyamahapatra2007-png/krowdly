@@ -1,0 +1,14 @@
+fastapi
+uvicorn[standard]
+sqlalchemy[asyncio]
+aiosqlite
+asyncpg
+python-jose[cryptography]
+pwdlib[argon2]
+python-dotenv
+alembic
+pytest
+pytest-asyncio
+httpx
+email-validator
+python-multipart
