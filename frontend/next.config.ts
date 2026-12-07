@@ -1,4 +1,3 @@
-
 import type { NextConfig } from "next";
 
 const securityHeaders = [
@@ -18,15 +17,32 @@ if (process.env.VERCEL_ENV === "production") {
   });
 }
 
-const nextConfig: NextConfig = {
-  async headers() {
-    return [
-      {
-        source: "/(.*)",
-        headers: securityHeaders,
+const isGitHubPages = process.env.GITHUB_PAGES === "true";
+
+const runtimeHeaders = isGitHubPages
+  ? {}
+  : {
+      async headers() {
+        return [
+          {
+            source: "/(.*)",
+            headers: securityHeaders,
+          },
+        ];
       },
-    ];
-  },
+    };
+
+const nextConfig: NextConfig = {
+  ...(isGitHubPages
+    ? {
+        output: "export",
+        basePath: "/krowdly",
+        assetPrefix: "/krowdly/",
+        trailingSlash: true,
+        images: { unoptimized: true },
+      }
+    : {}),
+  ...runtimeHeaders,
 };
 
 export default nextConfig;
