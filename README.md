@@ -1,5 +1,7 @@
 # Krowdly
 
+**Live demo:** [Open the Krowdly website](https://soumyamahapatra2007-png.github.io/krowdly/)
+
 Krowdly is an MVP for discovering nearby businesses, viewing transparent crowd and waiting-time estimates, and helping business owners connect an on-premises CCTV worker that publishes anonymous occupancy metadata.
 
 The application has two parts:
