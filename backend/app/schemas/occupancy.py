@@ -6,6 +6,9 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class OccupancyCreate(BaseModel):
+    # Do not silently ignore arbitrary fields such as frame, image, or video.
+    model_config = ConfigDict(extra="forbid")
+
     camera_id: int | None = Field(default=None, gt=0)
     people_count: int = Field(ge=0)
     capacity: int = Field(gt=0)
