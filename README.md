@@ -1,7 +1,5 @@
 # Krowdly
 
-**Live demo:** [Open the Krowdly website](https://soumyamahapatra2007-png.github.io/krowdly/)
-
 Krowdly is an MVP for discovering nearby businesses, viewing transparent crowd and waiting-time estimates, and helping business owners connect an on-premises CCTV worker that publishes anonymous occupancy metadata.
 
 The application has two parts:
@@ -76,7 +74,7 @@ Set `NEXT_PUBLIC_API_URL` to the backend origin when it is not running on `http:
 | `PASSWORD_RESET_OTP_EXPIRE_MINUTES` | No | Password-reset OTP lifetime. |
 | `PASSWORD_RESET_MAX_ATTEMPTS` | No | Maximum incorrect password-reset attempts. |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM_EMAIL`, `SMTP_USE_TLS` | For real password reset email | SMTP settings. Without them, password reset stays non-enumerating and no code is delivered. |
-| `SMS_PROVIDER` | No | `demo` by default; set to `twilio` for real provider delivery. |
+| `SMS_PROVIDER` | No | `demo` for local development; production must use `twilio` or `unavailable`. |
 | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM_NUMBER` | For Twilio | Twilio credentials. Keep them only in the backend host environment. |
 | `PHONE_VERIFICATION_OTP_EXPIRE_MINUTES` | No | Owner phone OTP lifetime. |
 | `PHONE_VERIFICATION_MAX_ATTEMPTS` | No | Maximum incorrect phone OTP attempts. |
@@ -125,7 +123,7 @@ postgresql+asyncpg://USER:PASSWORD@HOST:5432/DATABASE
 
 Set a long random `SECRET_KEY`, the deployed frontend origin in `BACKEND_CORS_ORIGINS`, and SMTP/Twilio values only when those integrations are configured. Do not use the local SQLite file for a multi-instance hosted deployment.
 
-Set `APP_ENV=production`, `ALLOWED_HOSTS` to the exact backend hostname(s), and use the host's managed HTTPS endpoint. The backend will refuse to start with a default/short secret, SQLite, wildcard CORS, or wildcard hosts in production. Keep provider quotas and spend limits enabled in Twilio/SMTP and any future AI provider dashboards.
+Set `APP_ENV=production`, `ALLOWED_HOSTS` to the exact backend hostname(s), and use the host's managed HTTPS endpoint. The backend will refuse to start with a default/short secret, SQLite, wildcard CORS, wildcard hosts, non-HTTPS CORS origins, or demo SMS delivery. Production also disables the public Swagger/OpenAPI documentation endpoints. Keep provider quotas and spend limits enabled in Twilio/SMTP and any future AI provider dashboards.
 
 The current application bootstraps tables with SQLAlchemy `create_all()` and contains SQLite compatibility migrations for the existing local database. Before a production rollout with an existing PostgreSQL schema, introduce and run versioned Alembic migrations; the repository does not yet contain a complete Alembic revision history.
 
@@ -154,7 +152,7 @@ See [SECURITY.md](SECURITY.md) for the deployment checklist, provider quota
 controls, emergency key rotation, and leak-response runbook.
 
 - Private provider keys are backend-only environment variables. The frontend exposes only `NEXT_PUBLIC_API_URL`; no Twilio, SMTP, database, JWT-signing, or AI-provider secret is bundled into browser JavaScript.
-- CORS, host validation, HTTPS/HSTS headers, input bounds, and a production in-process rate limiter reduce accidental exposure and abusive request volume. The rate limiter is per process; multi-instance deployments also need a gateway/Redis limiter and provider-side quotas.
+- CORS, host validation, HTTPS/HSTS headers, input bounds, no-store auth responses, hidden production API docs, and a production in-process rate limiter reduce accidental exposure and abusive request volume. The rate limiter is per process; multi-instance deployments also need a gateway/Redis limiter and provider-side quotas.
 - If a future map or analytics provider requires a browser key, restrict it to the exact production HTTP referrer(s), enable only the APIs it needs, set provider quotas/budgets, and keep server keys separate.
 - Rotate `SECRET_KEY`, SMTP, Twilio, and any future provider keys on a schedule and immediately revoke old or suspected-leaked keys. Do not commit `.env`, `.env.local`, or deployment exports; review secret-scanning alerts before merging.
 - Camera passwords and RTSP URLs are intentionally not stored in Krowdly. They stay in the local worker environment.
