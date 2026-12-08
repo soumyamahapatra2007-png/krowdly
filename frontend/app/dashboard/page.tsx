@@ -9,6 +9,7 @@ import { Card } from "../../components/ui/card";
 import { Button } from "../../components/ui/button";
 import { DeleteAccountCard } from "../../components/account/DeleteAccountCard";
 import { useAuthSession } from "../../lib/auth";
+import { categories as categoryCatalog } from "../../lib/data";
 import {
   getNearbyBusinesses,
   getBusinessServices,
@@ -38,6 +39,12 @@ type CustomerBusiness = NearbyBusiness & {
 
 type SortOption = "distance" | "price" | "crowd" | "wait";
 
+type CountrySelection = {
+  name: string;
+  latitude: number;
+  longitude: number;
+};
+
 const BusinessMap = dynamic(
   () => import("../../components/maps/BusinessMap"),
   {
@@ -64,9 +71,36 @@ export default function CustomerDashboard() {
   const [manualCoordinateError, setManualCoordinateError] = useState<
     string | null
   >(null);
+  const [selectedCountry, setSelectedCountry] =
+    useState<CountrySelection | null>(null);
   const [businesses, setBusinesses] = useState<CustomerBusiness[]>([]);
   const [isLoadingBusinesses, setIsLoadingBusinesses] = useState(false);
   const [businessError, setBusinessError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const selectionTimer = window.setTimeout(() => {
+      try {
+        const storedCountry = window.localStorage.getItem(
+          "krowdly-country-selection"
+        );
+        if (storedCountry) {
+          const parsed = JSON.parse(storedCountry) as Partial<CountrySelection>;
+          if (
+            typeof parsed.name === "string" &&
+            typeof parsed.latitude === "number" &&
+            typeof parsed.longitude === "number"
+          ) {
+            setSelectedCountry(parsed as CountrySelection);
+          }
+        }
+      } catch {
+        setSelectedCountry(null);
+      }
+
+    }, 0);
+
+    return () => window.clearTimeout(selectionTimer);
+  }, []);
 
   useEffect(() => {
     if (!coordinates) {
@@ -248,8 +282,11 @@ export default function CustomerDashboard() {
           Number.POSITIVE_INFINITY)
       );
     });
-  const categories = Array.from(
-    new Set(businesses.map((business) => business.category))
+  const availableCategories = Array.from(
+    new Set([
+      ...categoryCatalog.map((category) => category.name),
+      ...businesses.map((business) => business.category),
+    ])
   ).sort();
 
   return (
@@ -261,10 +298,41 @@ export default function CustomerDashboard() {
 
       <main className="mx-auto max-w-7xl px-4 py-12">
         <section className="mb-8">
-          <Card>
-            <h2 className="mb-4 text-lg font-semibold">
-              Nearby Businesses
-            </h2>
+          <Card className="crowdcheck-location-panel">
+            <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
+              <div>
+                <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-brand-500">
+                  Find your next stop
+                </p>
+                <h2 className="text-2xl font-bold tracking-tight text-brand-800">
+                  Nearby businesses
+                </h2>
+                <p className="mt-2 max-w-2xl text-sm text-brand-500">
+                  Start with a country context, then use your live location or
+                  enter coordinates to explore the local crowd.
+                </p>
+              </div>
+              <span className="crowdcheck-location-status">
+                {coordinates ? "Location ready" : "Location not selected"}
+              </span>
+            </div>
+
+            {selectedCountry && (
+              <div className="crowdcheck-country-context mb-6">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-500">
+                    Globe selection
+                  </p>
+                  <p className="mt-1 text-sm font-semibold text-brand-800">
+                    Default country: {selectedCountry.name}
+                  </p>
+                </div>
+                <p className="text-xs text-brand-500">
+                  Use your location or enter coordinates below to choose the
+                  exact address.
+                </p>
+              </div>
+            )}
 
             <p className="mb-4 max-w-2xl text-sm text-brand-500">
               The backend needs your location to find businesses nearby. Choose
@@ -289,7 +357,7 @@ export default function CustomerDashboard() {
 
             <form
               onSubmit={useManualCoordinates}
-              className="mb-6 grid gap-3 rounded-lg border border-border p-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end"
+              className="crowdcheck-coordinate-form mb-6 grid gap-3 rounded-2xl border border-border p-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end"
             >
               <label className="text-sm text-brand-700">
                 Latitude
@@ -325,7 +393,7 @@ export default function CustomerDashboard() {
               )}
             </form>
 
-            <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className="crowdcheck-radius-controls mb-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
               {([10, 15, 20] as const).map((value) => (
                 <Button
                   key={value}
@@ -344,7 +412,7 @@ export default function CustomerDashboard() {
                 : "Choose a location to search the backend."}
             </p>
 
-            <div className="mb-4 grid gap-3 sm:grid-cols-2">
+            <div className="crowdcheck-filter-controls mb-4 grid gap-3 sm:grid-cols-2">
               <label className="block text-sm text-brand-700">
                 Filter by category
                 <select
@@ -353,7 +421,7 @@ export default function CustomerDashboard() {
                   className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm outline-none focus:border-brand-600"
                 >
                   <option value="all">All categories</option>
-                  {categories.map((category) => (
+                  {availableCategories.map((category) => (
                     <option key={category} value={category}>
                       {category}
                     </option>
