@@ -13,6 +13,10 @@ occupancy API. The worker performs detection locally and reports only anonymous
 metadata such as people count, capacity, crowd level, confidence, camera health,
 and timestamp.
 
+Raw frames and rendered previews never leave the worker. The API stores only the
+anonymous occupancy metadata needed for the owner dashboard and aggregate
+predictions; it does not store, stream, or expose camera footage.
+
 The owner can revoke permission at any time. Revoking permission disables the
 camera record and the worker must stop reporting for that camera.
 
@@ -67,10 +71,16 @@ anonymous occupancy snapshots to the backend at the configured report interval.
 If the camera disconnects, the worker reports camera health instead of uploading
 video frames.
 
-The default accuracy-first settings use `yolo11s.pt`, 960-pixel inference,
-and a ByteTrack configuration with a longer lost-track buffer. Use
+The default balanced settings use `yolo11s.pt`, 960-pixel inference, a 0.20
+person-confidence threshold, up to 1,000 detections per frame, and a ByteTrack
+configuration with a longer lost-track buffer. Use
 `--model yolo11n.pt --image-size 640` on slower computers when speed matters
 more than detection accuracy.
+
+For a faster CPU or a dense scene, validate the camera with a short local
+recording before deployment. A larger model such as `yolo11m.pt` can improve
+recall when the worker has enough GPU/CPU capacity, but no model can guarantee
+accuracy without calibrating the camera angle, lighting, and line placement.
 
 Occupancy events also require a track to persist for at least two frames. This
 filters one-frame detector noise and short-lived ByteTrack IDs; adjust it with
