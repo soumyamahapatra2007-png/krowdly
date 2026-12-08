@@ -94,7 +94,10 @@ class Settings:
         "SMTP_USE_TLS", "true"
     ).lower() in {"1", "true", "yes"}
 
-    SMS_PROVIDER: str = os.getenv("SMS_PROVIDER", "demo").lower()
+    SMS_PROVIDER: str = os.getenv(
+        "SMS_PROVIDER",
+        "unavailable" if APP_ENV == "production" else "demo",
+    ).lower()
     TWILIO_ACCOUNT_SID: str = os.getenv("TWILIO_ACCOUNT_SID", "")
     TWILIO_AUTH_TOKEN: str = os.getenv("TWILIO_AUTH_TOKEN", "")
     TWILIO_FROM_NUMBER: str = os.getenv("TWILIO_FROM_NUMBER", "")
@@ -158,6 +161,12 @@ def validate_runtime_settings() -> None:
         raise RuntimeError(
             "Set ALLOWED_HOSTS to the deployed backend hostname(s) when "
             "APP_ENV=production"
+        )
+
+    if settings.SMS_PROVIDER in {"", "demo"}:
+        raise RuntimeError(
+            "SMS_PROVIDER=demo is not allowed when APP_ENV=production; "
+            "configure Twilio or explicitly disable SMS delivery"
         )
 
 
