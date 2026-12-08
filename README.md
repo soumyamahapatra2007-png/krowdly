@@ -157,13 +157,13 @@ controls, emergency key rotation, and leak-response runbook.
 - Rotate `SECRET_KEY`, SMTP, Twilio, and any future provider keys on a schedule and immediately revoke old or suspected-leaked keys. Do not commit `.env`, `.env.local`, or deployment exports; review secret-scanning alerts before merging.
 - Camera passwords and RTSP URLs are intentionally not stored in Krowdly. They stay in the local worker environment.
 - Raw video frames are not uploaded or written by the worker. The worker sends counts, confidence, health, and timestamps.
-- Public endpoints expose business discovery, service, hours, occupancy, and rule-based prediction data. Camera records, alert records, alert settings, operations settings, and worker writes require the owning business-owner account.
+- Public endpoints expose business discovery, service, hours, current occupancy, and aggregate rule-based prediction data. Detailed occupancy history and camera records require the owning business-owner account. Raw camera frames are never exposed.
 - Twilio is considered successful only after an HTTP 201 response with a provider message ID. Demo/unavailable/failed states are shown explicitly and are not reported as sent.
 - Replace all development secrets before deployment and keep `.env` files out of version control.
 
 ## Known limitations
 
-- Real CCTV accuracy is not verified here. Camera angle, lighting, occlusion, model choice, tracker behavior, and line placement require on-site validation.
+- Real CCTV accuracy still requires on-site validation. The worker uses YOLO person detection plus persistent ByteTrack IDs, but camera angle, lighting, occlusion, model choice, tracker behavior, and line placement affect results.
 - AI occupancy currently reports a `0` waiting-time field; the dashboard's rule-based estimate uses the configured operations profile and stored occupancy history separately.
 - Business-local timezone is not yet modeled. After-hours schedule evaluation treats the timestamp supplied by the worker as the business-local wall-clock time.
 - The worker currently uses an owner JWT. A dedicated camera-worker credential/rotation flow is unfinished and should be implemented before broad deployment.
