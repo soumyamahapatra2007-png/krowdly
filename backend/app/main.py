@@ -219,6 +219,9 @@ app = FastAPI(
     description="Backend API for the Krowdly crowd monitoring platform",
     version="1.0.0",
     lifespan=lifespan,
+    docs_url=None if settings.APP_ENV == "production" else "/docs",
+    redoc_url=None if settings.APP_ENV == "production" else "/redoc",
+    openapi_url=None if settings.APP_ENV == "production" else "/openapi.json",
 )
 
 
@@ -229,10 +232,19 @@ async def add_security_headers(request, call_next):
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
     response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=(self)"
-    if settings.APP_ENV == "production":
+    forwarded_proto = request.headers.get("x-forwarded-proto", "").split(",", 1)[0].strip()
+    if (
+        settings.APP_ENV == "production"
+        or request.url.scheme == "https"
+        or forwarded_proto == "https"
+    ):
         response.headers["Strict-Transport-Security"] = (
             "max-age=31536000; includeSubDomains"
         )
+    if request.url.path.startswith("/api/v1/auth") or request.headers.get(
+        "authorization"
+    ):
+        response.headers["Cache-Control"] = "no-store"
     return response
 
 
@@ -273,10 +285,10 @@ app.include_router(security.router, prefix="/api/v1")
 
 @app.get("/")
 async def root():
-    return {
-        "message": "Krowdly API is running",
-        "docs": "/docs",
-    }
+    payload = {"message": "Krowdly API is running"}
+    if settings.APP_ENV != "production":
+        payload["docs"] = "/docs"
+    return payload
 
 
 @app.get("/health")
