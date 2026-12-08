@@ -260,7 +260,7 @@ export function InteractiveGlobe() {
         <span className="crowdcheck-globe-country-kicker">
           {selectedCountry ? "Selected country" : "Facing now"}
         </span>
-        <strong>{displayCountry?.name ?? "Loading Earthâ€¦"}</strong>
+        <strong>{displayCountry?.name ?? "Loading Earth…"}</strong>
         {displayCountry && (
           <Link
             href="/dashboard"
@@ -401,7 +401,7 @@ export function InteractiveGlobe() {
 
       <div className="crowdcheck-globe-hint">
         <Hand className="h-3.5 w-3.5" />
-        <span>Drag Earth Â· tap a country</span>
+        <span>Drag Earth · tap a country</span>
       </div>
 
       <div className="crowdcheck-globe-location-note">
