@@ -116,6 +116,15 @@ function featurePath(feature: WorldFeature, rotation: Rotation) {
     .join(" ");
 }
 
+function linePath(points: ProjectedPoint[]) {
+  return points
+    .map(
+      (point, pointIndex) =>
+        `${pointIndex ? "L" : "M"}${point.x.toFixed(2)},${point.y.toFixed(2)}`
+    )
+    .join(" ");
+}
+
 function parseStoredSelection(): CountrySelection | null {
   if (typeof window === "undefined") return null;
 
@@ -190,6 +199,10 @@ export function InteractiveGlobe() {
   }, [rotation, selectedCountry, world]);
 
   function handlePointerDown(event: React.PointerEvent<HTMLDivElement>) {
+    if ((event.target as Element).closest("a, button, [role='button']")) {
+      return;
+    }
+
     event.currentTarget.setPointerCapture(event.pointerId);
     startRef.current = { x: event.clientX, y: event.clientY, rotation };
     setSelectedCountry(null);
@@ -247,7 +260,7 @@ export function InteractiveGlobe() {
         <span className="crowdcheck-globe-country-kicker">
           {selectedCountry ? "Selected country" : "Facing now"}
         </span>
-        <strong>{displayCountry?.name ?? "Loading Earth…"}</strong>
+        <strong>{displayCountry?.name ?? "Loading Earthâ€¦"}</strong>
         {displayCountry && (
           <Link
             href="/dashboard"
@@ -262,7 +275,6 @@ export function InteractiveGlobe() {
       <svg
         className="crowdcheck-globe-map"
         viewBox="0 0 320 220"
-        aria-hidden="true"
       >
         <defs>
           <radialGradient id="earth-ocean" cx="32%" cy="26%">
@@ -311,12 +323,7 @@ export function InteractiveGlobe() {
               <path
                 key={`longitude-${longitude}`}
                 className="crowdcheck-globe-grid-line"
-                d={points
-                  .map(
-                    (point, pointIndex) =>
-                      `${pointIndex ? "L" : "M"}${point.x},${point.y}`
-                  )
-                  .join(" ")}
+                d={linePath(points)}
               />
             );
           })}
@@ -329,12 +336,7 @@ export function InteractiveGlobe() {
               <path
                 key={`latitude-${latitude}`}
                 className="crowdcheck-globe-grid-line"
-                d={points
-                  .map(
-                    (point, pointIndex) =>
-                      `${pointIndex ? "L" : "M"}${point.x},${point.y}`
-                  )
-                  .join(" ")}
+                d={linePath(points)}
               />
             );
           })}
@@ -399,7 +401,7 @@ export function InteractiveGlobe() {
 
       <div className="crowdcheck-globe-hint">
         <Hand className="h-3.5 w-3.5" />
-        <span>Drag Earth · tap a country</span>
+        <span>Drag Earth Â· tap a country</span>
       </div>
 
       <div className="crowdcheck-globe-location-note">
