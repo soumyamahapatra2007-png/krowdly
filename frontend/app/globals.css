@@ -541,13 +541,13 @@ html[data-theme="light"] .hero-grid > div.relative > div:first-child > p {
   color: #365a7a;
 }
 
-html[data-theme="light"] .hero-grid > div.relative > div:first-child > a[href="/auth"] {
+html[data-theme="light"] .hero-grid > div.relative > div:first-child > a[href*="/auth"] {
   border-color: rgb(22 59 99 / 0.35);
   color: #164e63;
   background-color: rgb(255 255 255 / 0.42);
 }
 
-html[data-theme="light"] .hero-grid > div.relative > div:first-child > a[href="/auth"]:hover {
+html[data-theme="light"] .hero-grid > div.relative > div:first-child > a[href*="/auth"]:hover {
   background-color: rgb(255 255 255 / 0.72);
 }
 
@@ -691,5 +691,295 @@ html[data-theme="dark"] .text-red-800 {
     background-color: #0f172a;
     border-color: #475569;
     color: #e2e8f0;
+  }
+}
+
+
+/* Product polish: motion, depth, and touch-friendly focus states. */
+@keyframes crowdcheck-ambient-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  }
+  50% {
+    transform: translate3d(-18px, 12px, 0) rotate(6deg) scale(1.04);
+  }
+}
+
+@keyframes crowdcheck-hero-sheen {
+  0%,
+  45% {
+    transform: translateX(-120%) rotate(12deg);
+    opacity: 0;
+  }
+  58% {
+    opacity: 0.7;
+  }
+  78%,
+  100% {
+    transform: translateX(120%) rotate(12deg);
+    opacity: 0;
+  }
+}
+
+.hero-grid {
+  isolation: isolate;
+  border: 1px solid rgb(147 197 253 / 0.22);
+  box-shadow: 0 28px 80px rgb(30 64 175 / 0.22);
+}
+
+.hero-grid::before,
+.hero-grid::after {
+  position: absolute;
+  pointer-events: none;
+  content: "";
+  z-index: 0;
+  border: 1px solid rgb(255 255 255 / 0.2);
+  border-radius: 999px;
+}
+
+.hero-grid::before {
+  top: -250px;
+  right: -170px;
+  width: 560px;
+  height: 560px;
+  box-shadow: 0 0 90px rgb(103 232 249 / 0.2), inset 0 0 60px rgb(255 255 255 / 0.06);
+  animation: crowdcheck-ambient-drift 13s ease-in-out infinite;
+}
+
+.hero-grid::after {
+  inset: -20% 38% -20% 10%;
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(110deg, transparent 35%, rgb(255 255 255 / 0.2) 50%, transparent 65%);
+  transform: translateX(-120%) rotate(12deg);
+  animation: crowdcheck-hero-sheen 11s ease-in-out infinite;
+}
+
+.hero-grid > .absolute {
+  z-index: 1;
+}
+
+.hero-grid > .relative {
+  z-index: 2;
+}
+
+header {
+  isolation: isolate;
+  overflow: clip;
+  transition: background-color 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
+}
+
+header::after {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 1px;
+  pointer-events: none;
+  content: "";
+  background: linear-gradient(90deg, transparent, rgb(34 211 238 / 0.7), rgb(37 99 235 / 0.7), transparent);
+  opacity: 0.75;
+}
+
+header > div {
+  position: relative;
+  z-index: 1;
+  min-height: 72px;
+}
+
+header > div > a:first-child {
+  position: relative;
+  letter-spacing: -0.04em;
+  text-shadow: 0 8px 22px rgb(37 99 235 / 0.16);
+}
+
+header > div > a:first-child::after {
+  position: absolute;
+  right: 0;
+  bottom: -4px;
+  left: 0;
+  height: 2px;
+  content: "";
+  background: linear-gradient(90deg, #2563eb, #22d3ee);
+  border-radius: 999px;
+  transform: scaleX(0.3);
+  transform-origin: center;
+  transition: transform 220ms ease;
+}
+
+header > div > a:first-child:hover::after,
+header > div > a:first-child:focus-visible::after {
+  transform: scaleX(1);
+}
+
+header form {
+  transition: transform 220ms ease, filter 220ms ease;
+}
+
+header form:focus-within {
+  transform: translateY(-1px);
+  filter: drop-shadow(0 10px 18px rgb(37 99 235 / 0.12));
+}
+
+header form button,
+header select {
+  min-height: 44px;
+}
+
+main > section:nth-of-type(2) > div.grid > a {
+  isolation: isolate;
+  border-color: rgb(148 163 184 / 0.28);
+  background-image: linear-gradient(135deg, rgb(255 255 255 / 0.94), rgb(239 246 255 / 0.78));
+  transition: transform 260ms ease, box-shadow 260ms ease, border-color 260ms ease, background-color 260ms ease;
+}
+
+main > section:nth-of-type(2) > div.grid > a::before {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  content: "";
+  z-index: 0;
+  background: radial-gradient(circle at 100% 0%, rgb(34 211 238 / 0.18), transparent 34%);
+  opacity: 0;
+  transition: opacity 260ms ease;
+}
+
+main > section:nth-of-type(2) > div.grid > a > * {
+  position: relative;
+  z-index: 1;
+}
+
+main > section:nth-of-type(2) > div.grid > a:hover {
+  border-color: rgb(96 165 250 / 0.72);
+  box-shadow: 0 18px 38px rgb(30 64 175 / 0.14), 0 0 0 4px rgb(96 165 250 / 0.08);
+}
+
+main > section:nth-of-type(2) > div.grid > a:hover::before {
+  opacity: 1;
+}
+
+.crowdcheck-card {
+  backdrop-filter: blur(10px);
+  box-shadow: 0 12px 30px rgb(30 64 175 / 0.08);
+}
+
+.crowdcheck-card:hover {
+  box-shadow: 0 22px 46px rgb(30 64 175 / 0.16), 0 0 0 4px rgb(96 165 250 / 0.06);
+}
+
+main > section:last-child {
+  isolation: isolate;
+  border-color: rgb(96 165 250 / 0.28);
+  background-image: linear-gradient(120deg, rgb(255 255 255 / 0.96), rgb(239 246 255 / 0.92));
+  box-shadow: 0 18px 42px rgb(30 64 175 / 0.1);
+}
+
+main > section:last-child::before {
+  position: absolute;
+  top: -90px;
+  right: -70px;
+  width: 260px;
+  height: 260px;
+  pointer-events: none;
+  content: "";
+  border: 1px solid rgb(34 211 238 / 0.24);
+  border-radius: 50%;
+  box-shadow: 0 0 60px rgb(34 211 238 / 0.14);
+  animation: crowdcheck-ambient-drift 15s ease-in-out infinite reverse;
+  z-index: 0;
+}
+
+main > section:last-child > div.relative {
+  z-index: 1;
+}
+
+:where(a, button, input, select, textarea):focus-visible {
+  outline: 3px solid rgb(34 211 238 / 0.72);
+  outline-offset: 3px;
+}
+
+html[data-theme="light"] header {
+  border-color: rgb(148 163 184 / 0.42);
+  background-color: rgb(255 255 255 / 0.78);
+  box-shadow: 0 10px 26px rgb(30 64 175 / 0.08);
+  backdrop-filter: blur(18px) saturate(130%);
+}
+
+html[data-theme="light"] .hero-grid::before {
+  border-color: rgb(37 99 235 / 0.18);
+  box-shadow: 0 0 90px rgb(34 211 238 / 0.18), inset 0 0 60px rgb(255 255 255 / 0.4);
+}
+
+html[data-theme="light"] .hero-grid::after {
+  background: linear-gradient(110deg, transparent 35%, rgb(255 255 255 / 0.38) 50%, transparent 65%);
+}
+
+html[data-theme="light"] main > section:nth-of-type(2) > div.grid > a,
+html[data-theme="light"] main > section:last-child {
+  background-image: linear-gradient(135deg, rgb(255 255 255 / 0.94), rgb(239 246 255 / 0.84));
+}
+
+html[data-theme="dark"] header {
+  border-color: rgb(71 85 105 / 0.86);
+  background-color: rgb(15 23 42 / 0.86);
+  box-shadow: 0 12px 30px rgb(2 6 23 / 0.22);
+  backdrop-filter: blur(18px) saturate(120%);
+}
+
+html[data-theme="dark"] main > section:nth-of-type(2) > div.grid > a,
+html[data-theme="dark"] main > section:last-child {
+  background-image: linear-gradient(135deg, rgb(30 41 59 / 0.98), rgb(15 23 42 / 0.94));
+}
+
+@media (max-width: 640px) {
+  header > div {
+    gap: 10px;
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+
+  header form {
+    order: 3;
+    flex-basis: 100%;
+    max-width: none;
+  }
+
+  header form input {
+    min-height: 46px;
+  }
+
+  header form button,
+  header select {
+    min-height: 46px;
+  }
+
+  .hero-grid {
+    box-shadow: 0 20px 48px rgb(30 64 175 / 0.16);
+  }
+
+  .hero-grid::before {
+    top: -170px;
+    right: -230px;
+    width: 430px;
+    height: 430px;
+  }
+
+  .hero-grid::after {
+    inset: -10% 18% -10% -34%;
+  }
+
+  main > section:last-child {
+    padding: 1.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
   }
 }
