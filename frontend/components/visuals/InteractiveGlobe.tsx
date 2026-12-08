@@ -220,6 +220,11 @@ export function InteractiveGlobe() {
       latitude: clamp(selection.latitude, -62, 62),
       longitude: selection.longitude,
     });
+    chooseCountry(selection);
+  }
+
+  function chooseCountry(selection: CountrySelection | null) {
+    if (!selection) return;
     setSelectedCountry(selection);
     window.localStorage.setItem(COUNTRY_STORAGE_KEY, JSON.stringify(selection));
   }
@@ -244,7 +249,11 @@ export function InteractiveGlobe() {
         </span>
         <strong>{displayCountry?.name ?? "Loading Earth…"}</strong>
         {displayCountry && (
-          <Link href="/dashboard" className="crowdcheck-globe-country-action">
+          <Link
+            href="/dashboard"
+            className="crowdcheck-globe-country-action"
+            onClick={() => chooseCountry(displayCountry)}
+          >
             Use this country <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         )}
