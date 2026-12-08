@@ -179,7 +179,9 @@ export function CameraSetupCard({
             ? `Register cameras for ${businessName}.`
             : "Register a camera after creating a business."} Camera passwords
           and RTSP addresses must stay on the local AI worker, never in this
-          website.
+          website. Krowdly does not receive or store raw camera frames; it
+          stores only anonymous occupancy metadata such as counts, status, and
+          timestamps.
         </p>
 
         {!businessId ? (
@@ -231,7 +233,8 @@ export function CameraSetupCard({
                 <span>
                   I own or manage this camera, or have permission from the venue
                   owner. Krowdly may process anonymous occupancy metadata;
-                  raw video and camera passwords stay on the local worker.
+                  raw video frames and camera passwords stay on the local
+                  worker and are never uploaded to Krowdly.
                 </span>
               </label>
             </form>
@@ -317,7 +320,9 @@ export function CameraSetupCard({
                 a computer that can reach the CCTV network. 3. Enter the RTSP
                 address and password only inside that worker. 4. Pair the
                 worker with this camera and enable it. The browser never
-                connects directly to CCTV or receives its password.
+                connects directly to CCTV or receives its password. The
+                worker processes frames in memory and sends only anonymous
+                occupancy metadata; Krowdly stores no footage.
               </p>
               {businessId && (
                 <p className="mt-2 text-xs text-blue-800">
