@@ -10,9 +10,13 @@ Backend secrets belong only in the backend host's protected environment:
 - exact HTTPS frontend origins in `BACKEND_CORS_ORIGINS`
 - exact backend hostnames in `ALLOWED_HOSTS`
 - `RATE_LIMIT_ENABLED=true`
+- `SMS_PROVIDER=twilio` with protected Twilio credentials, or `SMS_PROVIDER=unavailable` if phone verification is not enabled yet
 
 The backend refuses to start in production with the example secret, SQLite,
 wildcard CORS, wildcard hosts, or non-HTTPS CORS origins.
+
+Production does not expose Swagger, ReDoc, or the OpenAPI schema publicly.
+Those endpoints remain available in local development for testing.
 
 The frontend may expose only `NEXT_PUBLIC_API_URL`. Never put any of these in
 Vercel `NEXT_PUBLIC_*` variables or browser code:
