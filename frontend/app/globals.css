@@ -983,3 +983,17 @@ html[data-theme="dark"] main > section:last-child {
     animation-iteration-count: 1 !important;
   }
 }
+
+
+/* Light theme: keep the secondary hero action readable on the pale gradient. */
+html[data-theme="light"] .hero-grid a[href*="/auth/"] {
+  color: #164e63 !important;
+  border-color: rgb(22 59 99 / 0.35);
+  background-color: rgb(255 255 255 / 0.58);
+  text-shadow: none;
+}
+
+html[data-theme="light"] .hero-grid a[href*="/auth/"]:hover {
+  color: #0e7490 !important;
+  background-color: rgb(255 255 255 / 0.82);
+}
