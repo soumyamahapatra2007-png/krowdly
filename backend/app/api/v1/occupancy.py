@@ -16,6 +16,7 @@ from app.crud.camera import get_camera_by_id
 from app.db.session import get_db
 from app.models.user import User, UserRole
 from app.schemas.occupancy import OccupancyCreate, OccupancyResponse
+from app.api.v1.owner_access import verify_business_owner
 
 
 router = APIRouter(prefix="/occupancy", tags=["Occupancy"])
@@ -124,5 +125,9 @@ async def latest_occupancy(
 async def occupancy_history(
     business_id: int,
     db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
+    # Historical counts are business-owner data. Public users receive only
+    # current crowd status and aggregate recommendations.
+    await verify_business_owner(business_id, current_user, db)
     return await get_occupancy_history(db, business_id)
