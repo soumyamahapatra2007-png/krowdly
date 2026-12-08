@@ -97,11 +97,15 @@ export default function LandingPage() {
 
                 <InteractiveGlobe />
 
-                <div className="mt-5 rounded-2xl bg-gradient-to-br from-blue-50 to-cyan-50 p-4">
+                <div className="crowdcheck-radius-card mt-5 rounded-2xl bg-gradient-to-br from-blue-50 to-cyan-50 p-4">
                   <div className="flex items-end justify-between">
                     <div>
-                      <p className="text-sm text-slate-500">Search radius</p>
-                      <p className="mt-1 text-3xl font-bold text-brand-800">15 km</p>
+                      <p className="crowdcheck-radius-label text-sm text-slate-500">
+                        Search radius
+                      </p>
+                      <p className="crowdcheck-radius-value mt-1 text-3xl font-bold text-brand-800">
+                        15 km
+                      </p>
                     </div>
                     <div className="rounded-xl bg-white p-3 text-brand-600 shadow-sm">
                       <LocateFixed className="h-6 w-6" />
