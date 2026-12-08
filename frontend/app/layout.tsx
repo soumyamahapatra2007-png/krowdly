@@ -6,6 +6,9 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://soumyamahapatra2007-png.github.io/krowdly/"),
   title: "Krowdly",
   description: "Know the crowd. Plan your visit.",
+  verification: {
+    google: "Nwq7VG69ZOR2Fi_f4ryU82hjRbUUvppPu1RbBfjoUUo",
+  },
   alternates: {
     canonical: "/",
   },
