@@ -1013,10 +1013,15 @@ html[data-theme="light"] .hero-grid a[href*="/auth/"]:hover {
   height: calc(100% - 66px);
   overflow: visible;
   cursor: grab;
+  touch-action: none;
 }
 
 .is-dragging .crowdcheck-globe-map {
   cursor: grabbing;
+}
+
+.is-dragging .crowdcheck-country-shape {
+  transition: none;
 }
 
 .crowdcheck-globe-aura {
