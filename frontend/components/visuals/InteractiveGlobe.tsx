@@ -37,11 +37,14 @@ type ProjectedPoint = {
   depth: number;
 };
 
+type Projector = (point: [number, number]) => ProjectedPoint;
+
 const WORLD_GEOJSON_URL =
   "https://raw.githubusercontent.com/datasets/geo-boundaries-world-110m/main/countries.geojson";
 const GLOBE_CENTER = { x: 160, y: 106 };
 const GLOBE_RADIUS = 78;
 const COUNTRY_STORAGE_KEY = "krowdly-country-selection";
+const INITIAL_ROTATION: Rotation = { latitude: 22, longitude: 78 };
 
 function clamp(value: number, min: number, max: number) {
   return Math.max(min, Math.min(max, value));
@@ -74,45 +77,46 @@ function countryCenter(feature: WorldFeature): CountrySelection {
   };
 }
 
-function projectPoint(
-  [longitude, latitude]: [number, number],
-  rotation: Rotation
-): ProjectedPoint {
-  const lambda = degrees(longitude - rotation.longitude);
-  const phi = degrees(latitude);
+function createProjector(rotation: Rotation): Projector {
+  const rotationLongitude = degrees(rotation.longitude);
   const phi0 = degrees(rotation.latitude);
-  const sinPhi = Math.sin(phi);
-  const cosPhi = Math.cos(phi);
   const sinPhi0 = Math.sin(phi0);
   const cosPhi0 = Math.cos(phi0);
-  const depth = sinPhi0 * sinPhi + cosPhi0 * cosPhi * Math.cos(lambda);
 
-  return {
-    x: GLOBE_CENTER.x + GLOBE_RADIUS * cosPhi * Math.sin(lambda),
-    y:
-      GLOBE_CENTER.y -
-      GLOBE_RADIUS * (cosPhi0 * sinPhi - sinPhi0 * cosPhi * Math.cos(lambda)),
-    depth,
+  return ([longitude, latitude]: [number, number]) => {
+    const lambda = degrees(longitude) - rotationLongitude;
+    const phi = degrees(latitude);
+    const sinPhi = Math.sin(phi);
+    const cosPhi = Math.cos(phi);
+    const depth = sinPhi0 * sinPhi + cosPhi0 * cosPhi * Math.cos(lambda);
+
+    return {
+      x: GLOBE_CENTER.x + GLOBE_RADIUS * cosPhi * Math.sin(lambda),
+      y:
+        GLOBE_CENTER.y -
+        GLOBE_RADIUS * (cosPhi0 * sinPhi - sinPhi0 * cosPhi * Math.cos(lambda)),
+      depth,
+    };
   };
 }
 
-function ringPath(ring: Ring, rotation: Rotation) {
-  const step = Math.max(1, Math.ceil(ring.length / 150));
+function ringPath(ring: Ring, project: Projector) {
+  const step = Math.max(1, Math.ceil(ring.length / 90));
   const sampled = ring.filter((_, index) => index % step === 0);
 
   return (
     sampled
       .map((point, index) => {
-        const projected = projectPoint(point, rotation);
+        const projected = project(point);
         return `${index === 0 ? "M" : "L"}${projected.x.toFixed(2)},${projected.y.toFixed(2)}`;
       })
       .join(" ") + " Z"
   );
 }
 
-function featurePath(feature: WorldFeature, rotation: Rotation) {
+function featurePath(feature: WorldFeature, project: Projector) {
   return ringsForFeature(feature)
-    .map((ring) => ringPath(ring, rotation))
+    .map((ring) => ringPath(ring, project))
     .join(" ");
 }
 
@@ -147,17 +151,17 @@ function parseStoredSelection(): CountrySelection | null {
 
 export function InteractiveGlobe() {
   const [world, setWorld] = useState<WorldFeature[]>([]);
-  const [rotation, setRotation] = useState<Rotation>({
-    latitude: 22,
-    longitude: 78,
-  });
+  const [rotation, setRotation] = useState<Rotation>(INITIAL_ROTATION);
   const [selectedCountry, setSelectedCountry] =
     useState<CountrySelection | null>(null);
   const [isDragging, setIsDragging] = useState(false);
+  const rotationRef = useRef<Rotation>(INITIAL_ROTATION);
+  const pendingRotationRef = useRef<Rotation>(INITIAL_ROTATION);
+  const animationFrameRef = useRef<number | null>(null);
   const startRef = useRef({
     x: 0,
     y: 0,
-    rotation: { latitude: 22, longitude: 78 },
+    rotation: INITIAL_ROTATION,
   });
 
   useEffect(() => {
@@ -180,15 +184,30 @@ export function InteractiveGlobe() {
     };
   }, []);
 
+  useEffect(() => {
+    return () => {
+      if (animationFrameRef.current !== null) {
+        window.cancelAnimationFrame(animationFrameRef.current);
+      }
+    };
+  }, []);
+
+  const project = useMemo(() => createProjector(rotation), [rotation]);
+  const countryFeatures = useMemo(
+    () =>
+      world.map((feature, index) => ({
+        feature,
+        center: countryCenter(feature),
+        name: feature.properties?.name ?? `country-${index}`,
+      })),
+    [world]
+  );
+
   const frontCountry = useMemo(() => {
     let closest: { selection: CountrySelection; depth: number } | null = null;
 
-    for (const feature of world) {
-      const selection = countryCenter(feature);
-      const projected = projectPoint(
-        [selection.longitude, selection.latitude],
-        rotation
-      );
+    for (const { center: selection } of countryFeatures) {
+      const projected = project([selection.longitude, selection.latitude]);
 
       if (projected.depth > 0 && (!closest || projected.depth > closest.depth)) {
         closest = { selection, depth: projected.depth };
@@ -196,7 +215,26 @@ export function InteractiveGlobe() {
     }
 
     return closest?.selection ?? selectedCountry ?? null;
-  }, [rotation, selectedCountry, world]);
+  }, [countryFeatures, project, selectedCountry]);
+
+  function scheduleRotation(nextRotation: Rotation) {
+    pendingRotationRef.current = nextRotation;
+
+    if (animationFrameRef.current !== null) return;
+
+    animationFrameRef.current = window.requestAnimationFrame(() => {
+      animationFrameRef.current = null;
+      const frameRotation = pendingRotationRef.current;
+      rotationRef.current = frameRotation;
+      setRotation(frameRotation);
+    });
+  }
+
+  function setImmediateRotation(nextRotation: Rotation) {
+    pendingRotationRef.current = nextRotation;
+    rotationRef.current = nextRotation;
+    setRotation(nextRotation);
+  }
 
   function handlePointerDown(event: React.PointerEvent<HTMLDivElement>) {
     if ((event.target as Element).closest("a, button, [role='button']")) {
@@ -204,7 +242,11 @@ export function InteractiveGlobe() {
     }
 
     event.currentTarget.setPointerCapture(event.pointerId);
-    startRef.current = { x: event.clientX, y: event.clientY, rotation };
+    startRef.current = {
+      x: event.clientX,
+      y: event.clientY,
+      rotation: rotationRef.current,
+    };
     setSelectedCountry(null);
     setIsDragging(true);
   }
@@ -214,9 +256,9 @@ export function InteractiveGlobe() {
 
     const deltaX = event.clientX - startRef.current.x;
     const deltaY = event.clientY - startRef.current.y;
-    setRotation({
-      latitude: clamp(startRef.current.rotation.latitude - deltaY * 0.24, -62, 62),
-      longitude: startRef.current.rotation.longitude + deltaX * 0.42,
+    scheduleRotation({
+      latitude: clamp(startRef.current.rotation.latitude + deltaY * 0.24, -62, 62),
+      longitude: startRef.current.rotation.longitude - deltaX * 0.42,
     });
   }
 
@@ -229,7 +271,7 @@ export function InteractiveGlobe() {
 
   function selectCountry(feature: WorldFeature) {
     const selection = countryCenter(feature);
-    setRotation({
+    setImmediateRotation({
       latitude: clamp(selection.latitude, -62, 62),
       longitude: selection.longitude,
     });
@@ -317,7 +359,7 @@ export function InteractiveGlobe() {
           {Array.from({ length: 7 }, (_, index) => {
             const longitude = -150 + index * 50;
             const points = Array.from({ length: 25 }, (_, pointIndex) =>
-              projectPoint([longitude, -90 + pointIndex * 7.5], rotation)
+              project([longitude, -90 + pointIndex * 7.5])
             );
             return (
               <path
@@ -330,7 +372,7 @@ export function InteractiveGlobe() {
           {Array.from({ length: 5 }, (_, index) => {
             const latitude = -60 + index * 30;
             const points = Array.from({ length: 37 }, (_, pointIndex) =>
-              projectPoint([-180 + pointIndex * 10, latitude], rotation)
+              project([-180 + pointIndex * 10, latitude])
             );
             return (
               <path
@@ -341,13 +383,8 @@ export function InteractiveGlobe() {
             );
           })}
 
-          {world.map((feature, index) => {
-            const center = countryCenter(feature);
-            const depth = projectPoint(
-              [center.longitude, center.latitude],
-              rotation
-            ).depth;
-            const name = feature.properties?.name ?? `country-${index}`;
+          {countryFeatures.map(({ feature, center, name }, index) => {
+            const depth = project([center.longitude, center.latitude]).depth;
 
             return (
               <path
@@ -356,7 +393,7 @@ export function InteractiveGlobe() {
                   "crowdcheck-country-shape" +
                   (selectedCountry?.name === name ? " is-selected" : "")
                 }
-                d={featurePath(feature, rotation)}
+                d={featurePath(feature, project)}
                 opacity={depth > 0 ? 0.92 : 0.16}
                 onClick={(event) => {
                   event.stopPropagation();
