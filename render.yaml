@@ -22,7 +22,7 @@ services:
       - key: RATE_LIMIT_ENABLED
         value: "true"
       - key: SMS_PROVIDER
-        value: demo
+        value: unavailable
       - key: PASSWORD_RESET_DEV_MODE
         value: "false"
 
