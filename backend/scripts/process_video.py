@@ -30,7 +30,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--model",
         default="yolo11s.pt",
-        help="YOLO weights; yolo11s is the accuracy-first default.",
+        help="YOLO weights; yolo11s is the balanced accuracy/speed default.",
     )
     parser.add_argument("--capacity", type=int, required=True)
     parser.add_argument("--entry-line", default="0,0.45,1,0.45")
@@ -41,12 +41,23 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--exit-inside-side", type=int, choices=(-1, 1), default=-1
     )
-    parser.add_argument("--confidence", type=float, default=0.25)
+    parser.add_argument(
+        "--confidence",
+        type=float,
+        default=0.20,
+        help="Minimum person confidence; lower values improve recall in crowds.",
+    )
     parser.add_argument(
         "--image-size",
         type=int,
         default=960,
         help="YOLO inference size; larger values improve small-person detection.",
+    )
+    parser.add_argument(
+        "--max-detections",
+        type=int,
+        default=1000,
+        help="Maximum people detections per frame.",
     )
     parser.add_argument("--tracker-config", default=None)
     parser.add_argument("--device", default=None)
@@ -104,15 +115,16 @@ def main() -> None:
         confidence=args.confidence,
         device=args.device,
         image_size=args.image_size,
+        max_detections=args.max_detections,
         tracker_config=args.tracker_config,
     )
 
     reporter = None
     if args.report:
-    access_token = os.getenv(
-        "KROWDLY_ACCESS_TOKEN",
-        os.getenv("CROWDCHECK_ACCESS_TOKEN"),
-    )
+        access_token = os.getenv(
+            "KROWDLY_ACCESS_TOKEN",
+            os.getenv("CROWDCHECK_ACCESS_TOKEN"),
+        )
         if not access_token:
             raise SystemExit(
                 "Set KROWDLY_ACCESS_TOKEN in the backend worker environment."
